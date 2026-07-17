@@ -1,0 +1,16 @@
+{
+  "name": "quiet-room",
+  "version": "1.0.0",
+  "description": "Quiet Room - private reflection app with journaling, mood check-ins, and voice-enabled reflective chat",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^4.19.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

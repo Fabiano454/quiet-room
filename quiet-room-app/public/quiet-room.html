@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Quiet Room">
+<meta name="theme-color" content="#3F5A49">
+<title>Quiet Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #EEF1EC;
+    --card: #FAF8F3;
+    --primary: #3F5A49;
+    --primary-deep: #2C4136;
+    --accent: #C99B5B;
+    --accent-soft: #EADFC7;
+    --text: #22301F;
+    --muted: #6B7A6C;
+    --line: #DCE2D9;
+    --danger: #A6462F;
+    --danger-bg: #F6E7E2;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+  }
+  .wrap{
+    max-width:640px;
+    margin:0 auto;
+    padding:0 20px 60px;
+  }
+  header{
+    position:relative;
+    padding:44px 20px 28px;
+    text-align:center;
+    overflow:hidden;
+  }
+  .breath{
+    position:absolute;
+    left:50%; top:8px;
+    width:180px; height:180px;
+    margin-left:-90px;
+    border-radius:50%;
+    background:radial-gradient(circle at 50% 50%, var(--accent-soft) 0%, transparent 70%);
+    animation: breathe 8s ease-in-out infinite;
+    z-index:0;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .breath{ animation:none; }
+  }
+  @keyframes breathe{
+    0%,100%{ transform:scale(0.85); opacity:0.55; }
+    50%{ transform:scale(1.15); opacity:0.9; }
+  }
+  h1{
+    position:relative;
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:2.1rem;
+    letter-spacing:-0.01em;
+    margin:0 0 6px;
+    z-index:1;
+  }
+  .tagline{
+    position:relative;
+    color:var(--muted);
+    font-size:0.95rem;
+    z-index:1;
+  }
+  .disclaimer{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:12px 16px;
+    font-size:0.82rem;
+    color:var(--muted);
+    line-height:1.5;
+    margin-bottom:20px;
+  }
+  .disclaimer button{
+    background:none;
+    border:none;
+    color:var(--primary);
+    font-weight:600;
+    text-decoration:underline;
+    cursor:pointer;
+    padding:0;
+    font-size:0.82rem;
+    font-family:inherit;
+  }
+  nav{
+    display:flex;
+    gap:4px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:4px;
+    margin-bottom:20px;
+  }
+  nav button{
+    flex:1;
+    padding:10px 8px;
+    border:none;
+    background:transparent;
+    border-radius:10px;
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:0.88rem;
+    color:var(--muted);
+    cursor:pointer;
+    transition: all 0.2s ease;
+  }
+  nav button.active{
+    background:var(--primary);
+    color:#fff;
+  }
+  .panel{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:22px;
+  }
+  .panel h2{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:1.3rem;
+    margin:0 0 4px;
+  }
+  .sub{
+    color:var(--muted);
+    font-size:0.88rem;
+    margin:0 0 18px;
+  }
+  textarea{
+    width:100%;
+    min-height:140px;
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:14px;
+    font-family:'Inter',sans-serif;
+    font-size:0.95rem;
+    color:var(--text);
+    resize:vertical;
+    background:#fff;
+  }
+  textarea:focus, button:focus-visible, input:focus-visible{
+    outline:2px solid var(--primary);
+    outline-offset:2px;
+  }
+  .prompt-chip{
+    display:inline-block;
+    background:var(--accent-soft);
+    color:var(--primary-deep);
+    border:none;
+    border-radius:20px;
+    padding:7px 13px;
+    font-size:0.82rem;
+    font-family:'Inter',sans-serif;
+    margin:2px 6px 12px 0;
+    cursor:pointer;
+  }
+  .primary-btn{
+    background:var(--primary);
+    color:#fff;
+    border:none;
+    border-radius:10px;
+    padding:11px 20px;
+    font-weight:600;
+    font-size:0.9rem;
+    cursor:pointer;
+    margin-top:14px;
+    font-family:'Inter',sans-serif;
+  }
+  .primary-btn:disabled{ opacity:0.5; cursor:default; }
+  .entry{
+    border-top:1px solid var(--line);
+    padding:16px 0;
+  }
+  .entry:first-child{ border-top:none; padding-top:0; }
+  .entry-date{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.72rem;
+    color:var(--muted);
+    letter-spacing:0.02em;
+  }
+  .entry-text{
+    margin-top:6px;
+    font-size:0.92rem;
+    line-height:1.55;
+    white-space:pre-wrap;
+  }
+  .mood-scale{
+    display:flex;
+    justify-content:space-between;
+    gap:6px;
+    margin-bottom:18px;
+  }
+  .mood-btn{
+    flex:1;
+    border:1px solid var(--line);
+    background:#fff;
+    border-radius:12px;
+    padding:12px 4px;
+    font-size:1.5rem;
+    cursor:pointer;
+    transition: all 0.15s ease;
+  }
+  .mood-btn.selected{
+    background:var(--primary);
+    border-color:var(--primary);
+    transform:scale(1.08);
+  }
+  .mood-label{
+    text-align:center;
+    font-size:0.68rem;
+    color:var(--muted);
+    margin-top:4px;
+  }
+  .mood-history{
+    margin-top:24px;
+  }
+  .mood-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:8px 0;
+    border-top:1px solid var(--line);
+  }
+  .mood-row:first-child{ border-top:none; }
+  .mood-emoji{ font-size:1.2rem; width:26px; }
+  .mood-date{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.72rem;
+    color:var(--muted);
+    width:130px;
+  }
+  .mood-note{ font-size:0.85rem; color:var(--text); }
+  .chat-log{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    max-height:400px;
+    overflow-y:auto;
+    margin-bottom:14px;
+    padding-right:4px;
+  }
+  .msg{
+    padding:11px 14px;
+    border-radius:14px;
+    font-size:0.9rem;
+    line-height:1.5;
+    max-width:85%;
+  }
+  .msg.user{
+    background:var(--primary);
+    color:#fff;
+    align-self:flex-end;
+    border-bottom-right-radius:4px;
+  }
+  .msg.ai{
+    background:#fff;
+    border:1px solid var(--line);
+    align-self:flex-start;
+    border-bottom-left-radius:4px;
+  }
+  .chat-input-row{
+    display:flex;
+    gap:8px;
+  }
+  .chat-input-row textarea{
+    min-height:44px;
+    max-height:100px;
+  }
+  .crisis-banner{
+    background:var(--danger-bg);
+    border:1px solid var(--danger);
+    color:var(--danger);
+    border-radius:12px;
+    padding:14px 16px;
+    font-size:0.85rem;
+    line-height:1.55;
+    margin-bottom:16px;
+  }
+  .crisis-banner strong{ display:block; margin-bottom:4px; }
+  .crisis-link-btn{
+    background:none;
+    border:1px solid var(--primary);
+    color:var(--primary);
+    padding:8px 14px;
+    border-radius:10px;
+    font-size:0.8rem;
+    font-weight:600;
+    cursor:pointer;
+    width:100%;
+    margin-top:6px;
+    font-family:'Inter', sans-serif;
+  }
+  .empty{
+    color:var(--muted);
+    font-size:0.88rem;
+    text-align:center;
+    padding:20px 0;
+  }
+  .typing{
+    color:var(--muted);
+    font-size:0.85rem;
+    font-style:italic;
+  }
+  .trial-banner{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:var(--accent-soft);
+    color:var(--primary-deep);
+    border-radius:12px;
+    padding:10px 14px;
+    font-size:0.82rem;
+    font-weight:600;
+    margin-bottom:16px;
+  }
+  .trial-banner button{
+    background:var(--primary-deep);
+    color:#fff;
+    border:none;
+    border-radius:8px;
+    padding:6px 12px;
+    font-size:0.78rem;
+    font-weight:600;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+  }
+  .paywall{
+    max-width:420px;
+    margin:60px auto;
+    padding:0 20px;
+    text-align:center;
+  }
+  .paywall h1{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:1.9rem;
+    margin-bottom:6px;
+  }
+  .paywall p.sub{
+    color:var(--muted);
+    margin-bottom:26px;
+  }
+  .price-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:26px 22px;
+    text-align:left;
+  }
+  .price-line{
+    display:flex;
+    align-items:baseline;
+    gap:6px;
+    margin-bottom:4px;
+  }
+  .price-amount{
+    font-family:'Fraunces', serif;
+    font-size:2.2rem;
+    color:var(--primary-deep);
+  }
+  .price-period{
+    color:var(--muted);
+    font-size:0.9rem;
+  }
+  .price-trial{
+    color:var(--primary);
+    font-size:0.88rem;
+    font-weight:600;
+    margin-bottom:18px;
+  }
+  .price-features{
+    list-style:none;
+    padding:0;
+    margin:0 0 22px;
+  }
+  .price-features li{
+    font-size:0.88rem;
+    color:var(--text);
+    padding:6px 0;
+    border-top:1px solid var(--line);
+  }
+  .price-features li:first-child{ border-top:none; }
+  .paywall-note{
+    font-size:0.76rem;
+    color:var(--muted);
+    margin-top:14px;
+    line-height:1.5;
+  }
+  .expired-badge{
+    display:inline-block;
+    background:var(--danger-bg);
+    color:var(--danger);
+    font-size:0.78rem;
+    font-weight:600;
+    border-radius:20px;
+    padding:5px 12px;
+    margin-bottom:14px;
+  }
+  .chat-header-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+  }
+  .voice-call-btn{
+    flex-shrink:0;
+    background:var(--primary);
+    color:#fff;
+    border:none;
+    border-radius:20px;
+    padding:8px 14px;
+    font-size:0.8rem;
+    font-weight:600;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+    white-space:nowrap;
+  }
+  .voice-call-btn.active{
+    background:var(--danger);
+  }
+  .speak-toggle-btn{
+    flex-shrink:0;
+    background:#fff;
+    color:var(--muted);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:6px 12px;
+    font-size:0.75rem;
+    font-weight:600;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+    white-space:nowrap;
+  }
+  .speak-toggle-btn.active{
+    background:var(--accent-soft);
+    color:var(--primary-deep);
+    border-color:var(--accent);
+  }
+  .mic-btn{
+    flex-shrink:0;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:10px;
+    width:44px;
+    font-size:1.1rem;
+    cursor:pointer;
+  }
+  .mic-btn.active{
+    background:var(--danger-bg);
+    border-color:var(--danger);
+  }
+  .voice-unsupported{
+    font-size:0.78rem;
+    color:var(--muted);
+    margin:-6px 0 12px;
+  }
+  .memory-note{
+    font-size:0.76rem;
+    color:var(--muted);
+    margin:-6px 0 14px;
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const {useState, useEffect, useRef} = React;
+
+const CRISIS_KEYWORDS = [
+  "kill myself","end my life","suicide","suicidal","want to die","don't want to be alive",
+  "hurt myself","self harm","self-harm","no reason to live","better off dead","ending it all"
+];
+
+function containsCrisisLanguage(text){
+  const t = text.toLowerCase();
+  return CRISIS_KEYWORDS.some(k => t.includes(k));
+}
+
+function CrisisBanner(){
+  return (
+    <div className="crisis-banner">
+      <strong>If you're in danger right now, please reach out for immediate support.</strong>
+      In the US, call or text 988 (Suicide & Crisis Lifeline), available 24/7.
+      Outside the US, befrienders.org lists crisis lines by country. If there's immediate danger to your life, contact local emergency services.
+    </div>
+  );
+}
+
+function Disclaimer(){
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="disclaimer">
+      Quiet Room is a private space for reflection, not a licensed therapist and not a substitute for professional mental health care.
+      {" "}<button onClick={()=>setOpen(!open)}>{open ? "show less" : "read more"}</button>
+      {open && <div style={{marginTop:8}}>
+        It can't diagnose conditions, prescribe treatment, or handle emergencies. If you're going through something serious or ongoing, a licensed therapist or doctor is the right person to talk to. If you're ever in crisis, use the resources shown in this app or contact local emergency services.
+      </div>}
+    </div>
+  );
+}
+
+function Journal(){
+  const [entries, setEntries] = useState([]);
+  const [text, setText] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  const prompts = [
+    "What's taking up space in your mind today?",
+    "What went better than expected recently?",
+    "What's something you're avoiding thinking about?",
+    "What would you tell a friend feeling how you feel now?"
+  ];
+
+  useEffect(()=>{
+    (async ()=>{
+      try{
+        const res = await window.storage.get('journal-entries', false);
+        if(res && res.value) setEntries(JSON.parse(res.value));
+      }catch(e){ /* no entries yet */ }
+      setLoading(false);
+    })();
+  },[]);
+
+  const save = async () => {
+    if(!text.trim()) return;
+    const entry = { text: text.trim(), date: new Date().toISOString() };
+    const updated = [entry, ...entries];
+    setEntries(updated);
+    setText("");
+    try{
+      await window.storage.set('journal-entries', JSON.stringify(updated), false);
+    }catch(e){ console.error("Could not save entry", e); }
+  };
+
+  return (
+    <div className="panel">
+      <h2>Journal</h2>
+      <p className="sub">A private space, saved only on this device.</p>
+      <div>
+        {prompts.map((p,i)=>(
+          <button key={i} className="prompt-chip" onClick={()=>setText(t => t ? t + "\n\n" + p : p)}>{p}</button>
+        ))}
+      </div>
+      <textarea value={text} onChange={e=>setText(e.target.value)} placeholder="Start writing..." />
+      <button className="primary-btn" onClick={save} disabled={!text.trim()}>Save entry</button>
+
+      <div style={{marginTop:26}}>
+        {loading ? <p className="empty">Loading entries…</p> :
+          entries.length === 0 ? <p className="empty">No entries yet. Your first one starts here.</p> :
+          entries.map((e,i)=>(
+            <div className="entry" key={i}>
+              <div className="entry-date">{new Date(e.date).toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</div>
+              <div className="entry-text">{e.text}</div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  );
+}
+
+const MOODS = [
+  {emoji:"😔", label:"Low"},
+  {emoji:"😕", label:"Flat"},
+  {emoji:"😐", label:"Okay"},
+  {emoji:"🙂", label:"Good"},
+  {emoji:"😊", label:"Great"}
+];
+
+function CheckIn(){
+  const [selected, setSelected] = useState(null);
+  const [note, setNote] = useState("");
+  const [history, setHistory] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(()=>{
+    (async ()=>{
+      try{
+        const res = await window.storage.get('mood-history', false);
+        if(res && res.value) setHistory(JSON.parse(res.value));
+      }catch(e){}
+      setLoading(false);
+    })();
+  },[]);
+
+  const logMood = async () => {
+    if(selected === null) return;
+    const entry = { mood: selected, note: note.trim(), date: new Date().toISOString() };
+    const updated = [entry, ...history];
+    setHistory(updated);
+    setSelected(null);
+    setNote("");
+    try{
+      await window.storage.set('mood-history', JSON.stringify(updated), false);
+    }catch(e){ console.error("Could not save mood", e); }
+  };
+
+  return (
+    <div className="panel">
+      <h2>Check in</h2>
+      <p className="sub">How are you doing right now?</p>
+      <div className="mood-scale">
+        {MOODS.map((m,i)=>(
+          <div key={i} style={{flex:1}}>
+            <button className={"mood-btn" + (selected===i ? " selected":"")} onClick={()=>setSelected(i)}>{m.emoji}</button>
+            <div className="mood-label">{m.label}</div>
+          </div>
+        ))}
+      </div>
+      <textarea style={{minHeight:70}} value={note} onChange={e=>setNote(e.target.value)} placeholder="Anything behind that feeling? (optional)" />
+      <button className="primary-btn" onClick={logMood} disabled={selected===null}>Log check-in</button>
+
+      <div className="mood-history">
+        {loading ? <p className="empty">Loading history…</p> :
+          history.length === 0 ? <p className="empty">No check-ins yet.</p> :
+          history.map((h,i)=>(
+            <div className="mood-row" key={i}>
+              <div className="mood-emoji">{MOODS[h.mood].emoji}</div>
+              <div className="mood-date">{new Date(h.date).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</div>
+              <div className="mood-note">{h.note}</div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  );
+}
+
+const SYSTEM_PROMPT = `You are a warm, reflective listening companion inside an app called Quiet Room. Your role is supportive reflection, not therapy.
+
+Rules you always follow:
+- You are not a licensed therapist. Never diagnose conditions, never claim expertise you don't have, never suggest medications or clinical treatment.
+- Use reflective listening and gentle, open-ended questions (a light CBT-informed style is fine: helping someone notice thought patterns, ask what evidence supports a worry, etc.) but do not present this as clinical treatment.
+- Keep responses short (2-5 sentences). This is a conversation, not an essay.
+- If the person describes ongoing serious distress, trauma, or something clearly beyond reflective conversation, gently encourage them to talk to a licensed therapist or doctor, without being dismissive.
+- If the person expresses any suicidal ideation, self-harm intent, or being in crisis, respond with care, take it seriously, gently encourage them to contact a crisis line (988 in the US, or local emergency services), and do not try to talk them out of it yourself or minimize it. Do not continue with unrelated reflective questions in that moment.
+- Never encourage isolation from other people or suggest the app replace real relationships or professional care.
+- Do not use clinical jargon or labels for the person's experience unless they use it first.`;
+
+const DEFAULT_GREETING = {role:"ai", text:"Hi, I'm glad you're here. What's on your mind today?"};
+const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+function Chat(){
+  const [messages, setMessages] = useState([DEFAULT_GREETING]);
+  const [loadingHistory, setLoadingHistory] = useState(true);
+  const [input, setInput] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [showCrisis, setShowCrisis] = useState(false);
+  const [voiceMode, setVoiceMode] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const [micError, setMicError] = useState(null);
+  const [autoSpeak, setAutoSpeak] = useState(true);
+  const logRef = useRef(null);
+  const recognitionRef = useRef(null);
+  const voiceModeRef = useRef(false);
+
+  useEffect(()=>{
+    if(logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
+  },[messages, busy]);
+
+  // Load full remembered conversation history on mount
+  useEffect(()=>{
+    (async ()=>{
+      try{
+        const res = await window.storage.get('chat-history', false);
+        if(res && res.value){
+          const saved = JSON.parse(res.value);
+          if(saved.length) setMessages(saved);
+        }
+      }catch(e){ /* no history yet, keep default greeting */ }
+      setLoadingHistory(false);
+    })();
+  },[]);
+
+  const persist = async (arr) => {
+    try{ await window.storage.set('chat-history', JSON.stringify(arr), false); }catch(e){ console.error("Could not save chat history", e); }
+  };
+
+  const speak = (text) => {
+    if(!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.rate = 1;
+    utter.pitch = 1;
+    utter.onstart = () => setSpeaking(true);
+    utter.onend = () => {
+      setSpeaking(false);
+      if(voiceModeRef.current) startListening();
+    };
+    window.speechSynthesis.speak(utter);
+  };
+
+  const send = async (overrideText) => {
+    const userText = (overrideText !== undefined ? overrideText : input).trim();
+    if(!userText || busy) return;
+
+    if(containsCrisisLanguage(userText)) setShowCrisis(true);
+
+    const newMessages = [...messages, {role:"user", text:userText}];
+    setMessages(newMessages);
+    persist(newMessages);
+    setInput("");
+    setBusy(true);
+
+    try{
+      // Full remembered history is sent so the conversation keeps its thread across sessions
+      const apiMessages = newMessages.slice(-60).map(m => ({
+        role: m.role === "ai" ? "assistant" : "user",
+        content: m.text
+      }));
+
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          system: SYSTEM_PROMPT,
+          messages: apiMessages
+        })
+      });
+      const data = await response.json();
+      const aiText = (data.content || []).map(b => b.text || "").join("\n").trim() || "I'm having trouble responding right now.";
+      const finalMessages = [...newMessages, {role:"ai", text: aiText}];
+      setMessages(finalMessages);
+      persist(finalMessages);
+      if(voiceModeRef.current || autoSpeak) speak(aiText);
+    }catch(e){
+      const finalMessages = [...newMessages, {role:"ai", text:"Something went wrong reaching the server. Mind trying again?"}];
+      setMessages(finalMessages);
+      persist(finalMessages);
+    }
+    setBusy(false);
+  };
+
+  const startListening = () => {
+    if(!SpeechRecognitionAPI || listening) return;
+    setMicError(null);
+    const rec = new SpeechRecognitionAPI();
+    rec.lang = "en-US";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    rec.onstart = () => setListening(true);
+    rec.onerror = (event) => {
+      setListening(false);
+      if(event.error === "not-allowed" || event.error === "service-not-allowed"){
+        setMicError("Microphone access is blocked in this preview window. Download the file and open it directly in your browser to use voice.");
+      } else if(event.error === "no-speech"){
+        // silent — just means nothing was heard, not an error worth surfacing
+      } else {
+        setMicError("Couldn't access the microphone (" + event.error + ").");
+      }
+      if(voiceModeRef.current){
+        voiceModeRef.current = false;
+        setVoiceMode(false);
+      }
+    };
+    rec.onend = () => setListening(false);
+    rec.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      if(voiceModeRef.current){
+        send(transcript);
+      } else {
+        setInput(prev => (prev ? prev + " " : "") + transcript);
+      }
+    };
+    recognitionRef.current = rec;
+    try{
+      rec.start();
+    }catch(e){
+      setMicError("Couldn't start the microphone. Try again, or use this app outside the preview window.");
+    }
+  };
+
+  const stopListening = () => {
+    if(recognitionRef.current) recognitionRef.current.stop();
+    setListening(false);
+  };
+
+  const toggleVoiceCall = () => {
+    const next = !voiceMode;
+    voiceModeRef.current = next;
+    setVoiceMode(next);
+    if(next){
+      startListening();
+    } else {
+      stopListening();
+      if(window.speechSynthesis) window.speechSynthesis.cancel();
+      setSpeaking(false);
+    }
+  };
+
+  const onKeyDown = (e) => {
+    if(e.key === "Enter" && !e.shiftKey){
+      e.preventDefault();
+      send();
+    }
+  };
+
+  return (
+    <div className="panel">
+      <div className="chat-header-row">
+        <div>
+          <h2>Talk</h2>
+          <p className="sub">A space to think out loud. Not a crisis service — see the note below if you need one.</p>
+        </div>
+        <div style={{display:"flex", flexDirection:"column", gap:6, alignItems:"flex-end"}}>
+          {window.speechSynthesis && (
+            <button
+              className={"speak-toggle-btn" + (autoSpeak ? " active" : "")}
+              onClick={()=>setAutoSpeak(a => !a)}
+              title={autoSpeak ? "Turn off spoken replies" : "Turn on spoken replies"}
+            >
+              {autoSpeak ? "🔊 Speaks replies" : "🔇 Text only"}
+            </button>
+          )}
+          {SpeechRecognitionAPI && (
+            <button
+              className={"voice-call-btn" + (voiceMode ? " active" : "")}
+              onClick={toggleVoiceCall}
+              title={voiceMode ? "End voice call" : "Start voice call"}
+            >
+              {voiceMode ? (speaking ? "🔊 Speaking…" : listening ? "🎙️ Listening…" : "📞 On call") : "📞 Voice call"}
+            </button>
+          )}
+        </div>
+      </div>
+      {showCrisis && <CrisisBanner />}
+      {!SpeechRecognitionAPI && (
+        <p className="voice-unsupported">Voice input isn't supported in this browser — try Chrome for voice features.</p>
+      )}
+      {micError && (
+        <p className="voice-unsupported" style={{color:"var(--danger)"}}>{micError}</p>
+      )}
+      <p className="memory-note">This chat remembers your past conversations here so things don't have to be repeated each time.</p>
+      <div className="chat-log" ref={logRef}>
+        {loadingHistory ? <p className="empty">Loading your conversation…</p> : messages.map((m,i)=>(
+          <div key={i} className={"msg " + m.role}>{m.text}</div>
+        ))}
+        {busy && <div className="typing">thinking…</div>}
+      </div>
+      <div className="chat-input-row">
+        <textarea value={input} onChange={e=>setInput(e.target.value)} onKeyDown={onKeyDown} placeholder="Type here..." />
+        {SpeechRecognitionAPI && !voiceMode && (
+          <button
+            className={"mic-btn" + (listening ? " active" : "")}
+            onClick={listening ? stopListening : startListening}
+            title={listening ? "Stop recording" : "Speak your message"}
+            type="button"
+          >
+            {listening ? "⏹️" : "🎤"}
+          </button>
+        )}
+        <button className="primary-btn" style={{marginTop:0}} onClick={()=>send()} disabled={busy || !input.trim()}>Send</button>
+      </div>
+    </div>
+  );
+}
+
+const TRIAL_DAYS = 7;
+const MONTHLY_PRICE = "$30";
+
+function daysLeftFromStart(startIso){
+  const elapsedMs = Date.now() - new Date(startIso).getTime();
+  const elapsedDays = elapsedMs / (1000 * 60 * 60 * 24);
+  return Math.max(0, Math.ceil(TRIAL_DAYS - elapsedDays));
+}
+
+function Paywall({ expired, onSubscribe }){
+  return (
+    <div className="paywall">
+      {expired && <div className="expired-badge">Your free trial has ended</div>}
+      <h1>Continue with Quiet Room</h1>
+      <p className="sub">{expired ? "Subscribe to keep journaling, checking in, and talking things through." : "Start your subscription any time — your trial is still running."}</p>
+      <div className="price-card">
+        <div className="price-line">
+          <span className="price-amount">{MONTHLY_PRICE}</span>
+          <span className="price-period">/ month</span>
+        </div>
+        <div className="price-trial">{TRIAL_DAYS}-day free trial included</div>
+        <ul className="price-features">
+          <li>Unlimited journal entries, saved on your device</li>
+          <li>Daily mood check-ins with history</li>
+          <li>Unlimited reflective chat</li>
+          <li>Cancel any time</li>
+        </ul>
+        <button className="primary-btn" style={{width:"100%", marginTop:0}} onClick={onSubscribe}>
+          {expired ? "Subscribe now" : "Start free trial"}
+        </button>
+      </div>
+      <p className="paywall-note">
+        This preview simulates the subscribe button. To take real payments, connect this button to a Stripe Checkout session on your own backend — Stripe handles the trial period, card charging, and payouts to your bank account.
+      </p>
+    </div>
+  );
+}
+
+function TrialGate({ children }){
+  const [status, setStatus] = useState(null); // {subscribed, daysLeft}
+  const [loading, setLoading] = useState(true);
+
+  useEffect(()=>{
+    (async ()=>{
+      let info;
+      try{
+        const res = await window.storage.get('trial-info', false);
+        info = res && res.value ? JSON.parse(res.value) : null;
+      }catch(e){ info = null; }
+
+      if(!info){
+        info = { startDate: new Date().toISOString(), subscribed: false };
+        try{ await window.storage.set('trial-info', JSON.stringify(info), false); }catch(e){}
+      }
+      setStatus({ subscribed: info.subscribed, daysLeft: daysLeftFromStart(info.startDate), startDate: info.startDate });
+      setLoading(false);
+    })();
+  },[]);
+
+  const subscribe = async () => {
+    const updated = { startDate: status.startDate, subscribed: true };
+    try{ await window.storage.set('trial-info', JSON.stringify(updated), false); }catch(e){}
+    setStatus(s => ({...s, subscribed:true}));
+  };
+
+  if(loading || !status) return null;
+
+  const trialActive = status.daysLeft > 0;
+  const hasAccess = status.subscribed || trialActive;
+
+  if(!hasAccess){
+    return <Paywall expired={true} onSubscribe={subscribe} />;
+  }
+
+  return (
+    <>
+      {!status.subscribed && (
+        <div className="trial-banner">
+          <span>{status.daysLeft} day{status.daysLeft === 1 ? "" : "s"} left in your free trial</span>
+          <button onClick={subscribe}>Subscribe — {MONTHLY_PRICE}/mo</button>
+        </div>
+      )}
+      {children}
+    </>
+  );
+}
+
+function App(){
+  const [tab, setTab] = useState("journal");
+  return (
+    <div className="wrap">
+      <header>
+        <div className="breath"></div>
+        <h1>Quiet Room</h1>
+        <p className="tagline">A private space to reflect, check in, and think things through.</p>
+      </header>
+      <Disclaimer />
+      <TrialGate>
+        <nav>
+          <button className={tab==="journal"?"active":""} onClick={()=>setTab("journal")}>Journal</button>
+          <button className={tab==="checkin"?"active":""} onClick={()=>setTab("checkin")}>Check-in</button>
+          <button className={tab==="chat"?"active":""} onClick={()=>setTab("chat")}>Talk</button>
+        </nav>
+        {tab==="journal" && <Journal />}
+        {tab==="checkin" && <CheckIn />}
+        {tab==="chat" && <Chat />}
+      </TrialGate>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+</body>
+</html>
